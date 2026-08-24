@@ -189,7 +189,14 @@ int main(int argc, char* argv[])
                     OpenMutexW(SYNCHRONIZE, FALSE,
                                L"Local\\polin-DeviceManager-Singleton");
                 if (!existing)
-                    break;
+                {
+                    // An elevated owner denies us the open, but the mutex
+                    // very much still exists.
+                    if (GetLastError() != ERROR_ACCESS_DENIED)
+                        break;
+                    Sleep(150);
+                    continue;
+                }
                 CloseHandle(existing);
                 Sleep(150);
             }
@@ -199,7 +206,12 @@ int main(int argc, char* argv[])
     // Single-instance guard: named mutex + broadcast activation ping.
     HANDLE instanceMutex = CreateMutexW(nullptr, TRUE,
                                         L"Local\\polin-DeviceManager-Singleton");
-    const bool alreadyRunning = instanceMutex && GetLastError() == ERROR_ALREADY_EXISTS;
+    const DWORD mutexError = GetLastError();
+    // An elevated instance's mutex denies us full access, but it still
+    // exists - access denied must count as "already running".
+    const bool alreadyRunning =
+        (instanceMutex && mutexError == ERROR_ALREADY_EXISTS) ||
+        (!instanceMutex && mutexError == ERROR_ACCESS_DENIED);
     if (alreadyRunning)
     {
         const UINT activateMsg =

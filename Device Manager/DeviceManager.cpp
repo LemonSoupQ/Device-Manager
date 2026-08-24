@@ -1120,11 +1120,11 @@ void DeviceManager::buildTrayIcon()
     if (!QSystemTrayIcon::isSystemTrayAvailable())
         return;
 
-    // Branding comes from the embedded .ico resource; the painted logo is
-    // only a fallback if resource extraction ever fails.
-    QIcon appIcon = DeviceIcons::applicationIcon();
+    // The painted theme-accent diamond is the brand; the embedded .ico
+    // resource is only a fallback if painting ever fails.
+    QIcon appIcon = makeAppIcon(ThemeManager::current());
     if (appIcon.isNull())
-        appIcon = makeAppIcon(ThemeManager::current());
+        appIcon = DeviceIcons::applicationIcon();
 
     m_trayIcon = new QSystemTrayIcon(appIcon, this);
     m_trayIcon->setToolTip(QLatin1String(AppInfo::kAppName));

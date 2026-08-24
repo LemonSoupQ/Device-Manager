@@ -3,6 +3,7 @@
 #include "ThemeManager.h"
 
 #include <QPainter>
+#include <QCoreApplication>
 #include <QPixmap>
 #include <QUuid>
 
@@ -206,10 +207,13 @@ QIcon DeviceIcons::forDevice(const QString& classGuid, bool hasProblem, bool isD
 
 QIcon DeviceIcons::applicationIcon()
 {
+    // Extract from the executable's own .ico resource. The API wants a
+    // file path - a module handle will silently yield nothing.
+    const std::wstring exePath =
+        QCoreApplication::applicationFilePath().toStdWString();
     HICON large = nullptr;
     HICON small = nullptr;
-    ExtractIconExW(reinterpret_cast<LPCWSTR>(GetModuleHandleW(nullptr)), 0,
-                   &large, &small, 1);
+    ExtractIconExW(exePath.c_str(), 0, &large, &small, 1);
 
     QIcon result;
     if (large)

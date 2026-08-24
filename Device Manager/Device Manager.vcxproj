@@ -1,4 +1,4 @@
-﻿<?xml version="1.0" encoding="utf-8"?>
+<?xml version="1.0" encoding="utf-8"?>
 <Project DefaultTargets="Build" ToolsVersion="18.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
   <ItemGroup Label="ProjectConfigurations">
     <ProjectConfiguration Include="Debug|x64">
@@ -44,7 +44,7 @@
     <QtBuildConfig>debug</QtBuildConfig>
   </PropertyGroup>
   <PropertyGroup Condition="'$(Configuration)|$(Platform)' == 'Release|x64'" Label="QtSettings">
-    <QtInstall>6.11.2_msvc2022_64</QtInstall>
+    <QtInstall>6.11.2-static</QtInstall>
     <QtModules>core;gui;widgets</QtModules>
     <QtBuildConfig>release</QtBuildConfig>
   </PropertyGroup>
@@ -81,10 +81,6 @@
       <SubSystem>Windows</SubSystem>
       <GenerateDebugInformation>true</GenerateDebugInformation>
     </Link>
-    <PostBuildEvent>
-      <Message>Deploying Qt runtime ($(Configuration))...</Message>
-      <Command>"$(QTDIR)\bin\windeployqt.exe" --no-translations --no-system-d3d-compiler --no-opengl-sw --$([System.String]::Copy('$(Configuration)').ToLower()) "$(TargetPath)"</Command>
-    </PostBuildEvent>
   </ItemDefinitionGroup>
   <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)' == 'Release|x64'" Label="Configuration">
     <ClCompile>
@@ -92,6 +88,7 @@
       <WarningLevel>Level3</WarningLevel>
       <SDLCheck>true</SDLCheck>
       <ConformanceMode>true</ConformanceMode>
+      <RuntimeLibrary>MultiThreaded</RuntimeLibrary>
       <FunctionLevelLinking>true</FunctionLevelLinking>
       <IntrinsicFunctions>true</IntrinsicFunctions>
       <PreprocessorDefinitions>QT_DISABLE_DEPRECATED_UP_TO=0x060900;QT_WARN_DEPRECATED_UP_TO=0x060900;%(PreprocessorDefinitions)</PreprocessorDefinitions>
@@ -101,11 +98,8 @@
       <GenerateDebugInformation>false</GenerateDebugInformation>
       <EnableCOMDATFolding>true</EnableCOMDATFolding>
       <OptimizeReferences>true</OptimizeReferences>
+      <AdditionalDependencies>%(AdditionalDependencies);C:\Qt\6.11.2-static\plugins\platforms\qwindows.lib;C:\Qt\6.11.2-static\plugins\styles\qmodernwindowsstyle.lib;C:\Qt\6.11.2-static\plugins\imageformats\qjpeg.lib;C:\Qt\6.11.2-static\plugins\imageformats\qico.lib;C:\Qt\6.11.2-static\plugins\imageformats\qgif.lib</AdditionalDependencies>
     </Link>
-    <PostBuildEvent>
-      <Message>Deploying Qt runtime ($(Configuration))...</Message>
-      <Command>"$(QTDIR)\bin\windeployqt.exe" --no-translations --no-system-d3d-compiler --no-opengl-sw --$([System.String]::Copy('$(Configuration)').ToLower()) "$(TargetPath)"</Command>
-    </PostBuildEvent>
   </ItemDefinitionGroup>
   <ItemGroup>
     <QtRcc Include="DeviceManager.qrc"/>
